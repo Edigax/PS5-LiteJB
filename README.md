@@ -10,6 +10,7 @@
 <p align="center">
   <b>Boot Process Preview</b><br>
   <img src="./.github/media/preview.gif" width="760" alt="PS5-LiteJB Boot Process Preview" /><br>
+  
   <b>Video Guide &amp; Demo:</b> <a href="https://youtu.be/BmSEGZXrPmg">Watch on YouTube (youtu.be/BmSEGZXrPmg)</a>
 </p>
 
