@@ -20,23 +20,23 @@
 
   // Header strip: brand, version, detected firmware, and active engine pill
   var header = element('header', 'topBar', shell);
-  var brandWrap = element('div', 'brandWrap', header);
+  var brandWrap = element('div', '', header, '', 'brandWrap');
   var dot = element('span', 'brandPulse', brandWrap);
   dot.setAttribute('aria-hidden', 'true');
-  var titleGroup = element('div', 'titleGroup', brandWrap);
+  var titleGroup = element('div', '', brandWrap, '', 'titleGroup');
   element('h1', 'brandTitle', titleGroup, 'PS5 LiteJB');
   element('div', 'brandSub', titleGroup, 'by Edigax • Minimal Offline Wobkot Boot');
 
-  var badges = element('div', 'badgeRow', header);
-  var verBadge = element('span', 'pill pill-ver', badges,
-    config.version ? 'v' + config.version : 'v1.0');
+  var badges = element('div', '', header, '', 'badgeRow');
+  var verBadge = element('span', 'verBadge', badges,
+    config.version ? 'v' + config.version : 'v1.0', 'pill pill-ver');
   verBadge.title = config.buildTime || '';
 
   var uaMatch = typeof navigator !== 'undefined' && navigator.userAgent
     ? /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent) : null;
-  var fwChip = element('span', 'pill pill-fw', badges,
-    uaMatch ? 'FW ' + uaMatch[1] : 'FW --');
-  var engineChip = element('span', 'pill pill-engine', badges, 'Engine: Auto');
+  var fwChip = element('span', 'fwBadge', badges,
+    uaMatch ? 'FW ' + uaMatch[1] : 'FW --', 'pill pill-fw');
+  var engineChip = element('span', 'engineBadge', badges, 'Engine: Auto', 'pill pill-engine');
 
   // Visual 5-step pipeline tracker
   var stepsRow = element('div', 'stepsRow', shell);
