@@ -36,7 +36,7 @@ There are two ways to set up PS5-LiteJB, depending on whether you're already jai
 3. The installer opens the browser to cache the offline page, creates the **PS5 LiteJB** app on the homescreen, and exits.
 4. **Reboot once**, then launch **PS5 LiteJB** from the homescreen.
 
-### Not jailbroken yet
+### Not jailbroken yet?
 
 1. Download `ps5-litejb-host_v1.0.py` from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it on a PC/Mac on your network (`sudo` if ports `53`/`443` require privileges).
 2. On your PS5, set your network's primary DNS server to your PC/Mac IP address.
