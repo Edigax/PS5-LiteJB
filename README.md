@@ -26,13 +26,13 @@ Most WebKit setups rely on external DNS servers that can go down, or bundle heav
 ## Installation
 
 ### Option 1: Already Jailbroken (Recommended)
-1. Download **`PS5_LiteJB_v1.0.elf`** from [Releases](./releases).
+1. Download **`PS5_LiteJB_v1.0.elf`** from [Releases](https://github.com/Edigax/PS5-LiteJB/releases).
 2. Send it to your PS5 using `elfldr` (`port 9021`) or Payload Manager.
 3. Wait for the PS5 browser to cache 100% and show **`Installed successfully`**.
 4. **Reboot once**, then launch **PS5 LiteJB** directly from your PS5 homescreen.
 
 ### Option 2: Not Jailbroken Yet (Initial Setup Host)
-1. Download **`ps5-litejb-host_v1.0.py`** from [Releases](./releases) and run it with Python 3 on your Mac/PC.
+1. Download **`ps5-litejb-host_v1.0.py`** from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it with Python 3 on your Mac/PC.
 2. Set your PS5 network DNS to your Mac/PC IP address.
 3. Open **Settings → User's Guide** on your PS5 to cache the offline installer and install the tile.
 4. Restore normal/offline network settings, **reboot once**, and launch **PS5 LiteJB** from your homescreen.
