@@ -38,10 +38,11 @@ There are two ways to set up PS5-LiteJB, depending on whether you're already jai
 
 ### Not jailbroken yet
 
-1. Download `ps5-litejb-host_v1.0.py` from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it on a PC/Mac on your network.
-2. On your PS5, set your network's DNS server to your PC/Mac IP address.
+1. Download `ps5-litejb-host_v1.0.py` from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it on a PC/Mac on your network (`sudo` if ports `53`/`443` require privileges).
+2. On your PS5, set your network's primary DNS server to your PC/Mac IP address.
 3. Open **Settings &rarr; User's Guide** to run the installer, which adds the **PS5 LiteJB** app to your homescreen.
-4. **Reboot once**, then launch **PS5 LiteJB** from the homescreen.
+   - **Note:** Depending on firmware timing, User's Guide may take a couple of tries — press **&triangle; Reload**, or **reboot the PS5 cleanly** and open User's Guide again if an attempt fails or stops. It only runs once per boot.
+4. Once installed, **reboot once**, switch DNS back to Automatic if desired, and launch **PS5 LiteJB** from your homescreen.
 
 ---
 

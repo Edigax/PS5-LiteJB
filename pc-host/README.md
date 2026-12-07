@@ -7,8 +7,13 @@ chooses Wobkot Relapse or Poops based on firmware and network status using only 
 standard library.
 
 Run the generated script, set the PS5's DNS to your PC/Mac's IP, then open
-Settings → User's Guide. Once caching completes and installs, reboot once.
-On systems requiring elevated privileges for ports 53/443, run with `sudo`.
+Settings → User's Guide. The setup host uses a dedicated lightweight User's Guide
+UI (`frontend/host/`) while embedding the exact same `PS5_LiteJB_v<version>.elf`
+installer. It may take a couple of tries (press Reload or perform a clean PS5
+reboot and open User's Guide again if an attempt stops — it runs once per boot).
+Once caching completes and installs, reboot once and launch **PS5 LiteJB** from
+the homescreen. On systems requiring elevated privileges for ports 53/443, run
+with `sudo`.
 
 For a local HTTP check without DNS or HTTPS:
 

@@ -118,7 +118,8 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	    --elfldr-name $(notdir $(ELFLDR_VIRTUAL)) \
 	    --elfldr-bin build/deps/elfldr.elf \
 	    --payload-name $(HOST_PAYLOAD_VIRTUAL) \
-	    --payload-bin $(HOST_PAYLOAD)
+	    --payload-bin $(HOST_PAYLOAD) \
+	    --ui-dir frontend/host
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
 	    --version $(BUILD_VERSION) --name "PS5 LITEJB" --output ps5-litejb-host.py

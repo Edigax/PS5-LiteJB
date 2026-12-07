@@ -60,6 +60,8 @@ def main():
     parser.add_argument("--elfldr-bin", default=None, help="Path to elfldr ELF binary")
     parser.add_argument("--payload-name", default="autoload.elf", help="Virtual name for target payload ELF")
     parser.add_argument("--payload-bin", default=None, help="Path to target payload ELF binary")
+    parser.add_argument("--ui-dir", default=os.path.join("frontend", "launcher"),
+                        help="Frontend UI directory containing style.css, app.js, and optional index.html")
     args = parser.parse_args()
 
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -129,11 +131,14 @@ def main():
     shutil.copy2(os.path.join(repo_root, "payloads", "autoloader.js"), os.path.join(output_dir, "payloads", "autoloader.js"))
 
     # 5. Copy frontend appearance
-    shutil.copy2(os.path.join(repo_root, "frontend", "launcher", "style.css"), os.path.join(output_dir, "style.css"))
-    shutil.copy2(os.path.join(repo_root, "frontend", "launcher", "app.js"), os.path.join(output_dir, "app.js"))
+    ui_dir = args.ui_dir if os.path.isabs(args.ui_dir) else os.path.join(repo_root, args.ui_dir)
+    default_ui_dir = os.path.join(repo_root, "frontend", "launcher")
+    shutil.copy2(os.path.join(ui_dir, "style.css"), os.path.join(output_dir, "style.css"))
+    shutil.copy2(os.path.join(ui_dir, "app.js"), os.path.join(output_dir, "app.js"))
 
     # 6. Generate index.html from template
-    template_path = os.path.join(repo_root, "frontend", "launcher", "index.html")
+    ui_template = os.path.join(ui_dir, "index.html")
+    template_path = ui_template if os.path.isfile(ui_template) else os.path.join(default_ui_dir, "index.html")
     with open(template_path, "r", encoding="utf-8") as f:
         html = f.read()
 
