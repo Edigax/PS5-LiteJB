@@ -2,6 +2,13 @@
 
 All notable releases of **PS5-LiteJB** by **Edigax**.
 
+## [v1.0.1] - 2026-12-08
+
+### Fixed
+- **Fixed `"There is not enough free system memory"` error in `ps5-litejb-host`:** Added a lightweight User's Guide UI (`frontend/host/`) used exclusively by the Python setup host (`make host --ui-dir frontend/host`) to reduce WebView memory/GPU pressure while keeping `PS5_LiteJB` installer ELF & homescreen app behavior unchanged.
+- Documented User's Guide reload (`△ Reload`) / clean reboot retry guidance in README and `pc-host/README.md`.
+- Added automated GitHub Actions Release workflow (`.github/workflows/release.yml`) to build and publish ELF, Python host, Windows `.exe`, and `SHA256SUMS.txt` on version tags.
+
 ## [v1.0] - 2026-12-07
 
 ### Official First Release

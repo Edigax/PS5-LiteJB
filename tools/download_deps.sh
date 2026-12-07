@@ -120,7 +120,13 @@ print(f"{os.path.basename(dest)} ready ({resolved_tag}): {dest}")
 PY
 }
 
-ELFLDR_TAG="${ELFLDR_TAG:-$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)}"
+if [ -z "${ELFLDR_TAG:-}" ]; then
+    if [ -e "$ELFLDR_SUBMODULE/.git" ]; then
+        ELFLDR_TAG="$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)"
+    else
+        ELFLDR_TAG="v0.27-b57d0e9"
+    fi
+fi
 download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"
 
 if [ "${PLDMGR_FORCE_FETCH:-0}" = "1" ] || [ ! -f "$PLDMGR_DEST" ]; then

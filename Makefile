@@ -7,9 +7,11 @@ SDK ?= $(or $(PS5_PAYLOAD_SDK),/opt/ps5-payload-sdk)
 CC := "$(SDK)/bin/prospero-clang"
 STRIP := "$(SDK)/bin/prospero-strip"
 TARGET := $(SDK)/target
-CFLAGS := -Os -Wall -ffunction-sections -fdata-sections -Iinclude -I$(INSTALLER_COMMON) -Ithird_party/libmicrohttpd/include "-I$(TARGET)/include"
+LOCAL_MHD_LIB := $(wildcard third_party/libmicrohttpd/lib/libmicrohttpd.a)
+LOCAL_MHD_INC := $(if $(wildcard third_party/libmicrohttpd/include/microhttpd.h),-Ithird_party/libmicrohttpd/include,)
+CFLAGS := -Os -Wall -ffunction-sections -fdata-sections -Iinclude -I$(INSTALLER_COMMON) $(LOCAL_MHD_INC) "-I$(TARGET)/include"
 LDFLAGS := -Wl,--gc-sections
-LIBS := third_party/libmicrohttpd/lib/libmicrohttpd.a "-L$(TARGET)/lib" -lpthread \
+LIBS := $(if $(LOCAL_MHD_LIB),$(LOCAL_MHD_LIB),"$(TARGET)/lib/libmicrohttpd.a") "-L$(TARGET)/lib" -lpthread \
         -lSceNetCtl -lSceUserService -lSceSystemService -lSceAppInstUtil
 SRCS := src/main.c src/http_server.c $(INSTALLER_COMMON_SRCS)
 ELF := installer.elf
