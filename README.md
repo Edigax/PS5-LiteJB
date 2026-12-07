@@ -73,6 +73,17 @@ For a minimal, automated startup chain:
 
 ---
 
+## Video Guide & Demo
+
+<p align="center">
+  <a href="https://youtu.be/BmSEGZXrPmg">
+    <img src="https://img.youtube.com/vi/BmSEGZXrPmg/maxresdefault.jpg" width="760" alt="PS5-LiteJB Video Guide & Demo on YouTube" />
+  </a><br>
+  <sub>Click the preview above to watch the full PS5-LiteJB setup &amp; demo on YouTube</sub>
+</p>
+
+---
+
 ## Screenshots
 
 | **Offline Installer** *(AppCache & Homescreen App Setup)* | **Homescreen App Launcher** *(WebKit &rarr; Kernel R/W &rarr; Root &rarr; elfldr)* |
