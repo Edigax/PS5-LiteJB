@@ -87,7 +87,7 @@
       update(80, 'Privileges ready...');
     } else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) {
       update(65, 'Kernel read/write ready...');
-    } else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting|selected .*poops/i.test(text)) {
+    } else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) {
       update(40, 'Starting kernel exploit...');
     } else if (/Wobkot userland ready|Achieved ROP/i.test(text)) {
       update(30, 'WebKit ready...');

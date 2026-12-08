@@ -95,9 +95,7 @@ jobs:
           make host HOST_PAYLOAD="PS5_LiteJB_v${FULL}.elf"
           cp ps5-litejb-host.py "ps5-litejb-host_v${FULL}.py"
           python3 tools/verify_ps5_elf.py "PS5_LiteJB_v${FULL}.elf"
-          python3 tools/test_modular_build.py
-          node tools/test_elfldr_check.js
-          node tools/test_autoload_payload.js
+          make test
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

@@ -7,11 +7,29 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+function loadPageScript(file, html) {
+  const inline = html.match(/<script>([\s\S]*?)<\/script>/);
+  if (inline) return inline[1];
+  const srcMatch = html.match(/<script\s+src="([^"]+)"/i);
+  if (!srcMatch) throw new Error('No script tag found in ' + file);
+  const src = srcMatch[1];
+  const resolved = src === '/installer.js'
+    ? 'frontend/installer/installer.js'
+    : (src === '/app/boot.js' ? 'frontend/pointer/boot.js' : src.replace(/^\//, ''));
+  return fs.readFileSync(resolved, 'utf8');
+}
+
 function setup(file, options = {}) {
-  const html = fs.readFileSync(file, 'utf8');
-  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const html = fs.readFileSync(file, 'utf8')
     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+  const code = loadPageScript(file, html)
+    .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
+    .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+  const attrs = {};
+  for (const m of html.matchAll(/data-([a-z-]+)="([^"]*)"/gi)) {
+    attrs['data-' + m[1].toLowerCase()] = m[2];
+  }
   const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'logContainer',
     'cacheCorruptOverlay', 'cancelRepair', 'repairMessage']
     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
@@ -37,7 +55,10 @@ function setup(file, options = {}) {
       this.abort = () => { this.aborted = true; };
       this.getResponseHeader = () => '42';
     },
-    document: { getElementById: key => nodes[key] },
+    document: {
+      getElementById: key => nodes[key],
+      body: { getAttribute: key => (key in attrs ? attrs[key] : null) },
+    },
     navigator: {
       userAgent: options.fw ? 'PlayStation 5/' + options.fw : (options.ua !== undefined ? options.ua : 'Mozilla/5.0'),
       onLine: options.onLine !== undefined ? options.onLine : true,
@@ -83,7 +104,7 @@ function setup(file, options = {}) {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-const runInstaller = options => setup('frontend/installer-page/index.html',
+const runInstaller = options => setup('frontend/installer/index.html',
   { fw: '11.00', ...options });
 
 (async () => {
@@ -108,7 +129,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   }
 
   // Successful install clears both pending and legacy exploit keys.
-  const rerun = setup('frontend/installer-page/index.html',
+  const rerun = setup('frontend/installer/index.html',
     { fw: '11.00', seed: { wkal_exploit: 'poops', wkal_pending: 'relapse' } });
   rerun.listeners.cached();
   await flush();
@@ -116,7 +137,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(rerun.saved.get('wkal_exploit'), undefined, 'legacy exploit key must be cleared');
 
   // 2. On bare load, caching starts immediately without user prompt or clicks.
-  const bare = setup('frontend/installer-page/index.html', { fw: '11.00' });
+  const bare = setup('frontend/installer/index.html', { fw: '11.00' });
   assert(Object.keys(bare.listeners).length > 0, 'caching must start immediately on supported firmware');
   assert.equal(bare.nodes.progress.hidden, false);
   assert.equal(bare.logRequests[0].path, '/logs?pos=0');
@@ -127,13 +148,13 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.match(bare.nodes.logContainer.textContent, /Caching content/);
 
   // 3. Unsupported firmware refuses outright and signals /exit to the server
-  const unsupported = setup('frontend/installer-page/index.html', { fw: '2.50' });
+  const unsupported = setup('frontend/installer/index.html', { fw: '2.50' });
   assert.match(unsupported.nodes.status.textContent, /Unsupported/);
   assert.equal(Object.keys(unsupported.listeners).length, 0, 'unsupported firmware must not start caching');
   assert(unsupported.requests.includes('/exit'), 'unsupported firmware must signal /exit');
 
   // Desktop preview testing via ?fw= parameter:
-  const desktopUnsupported = setup('frontend/installer-page/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });
+  const desktopUnsupported = setup('frontend/installer/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });
   assert.match(desktopUnsupported.nodes.status.textContent, /Unsupported/);
   assert.equal(Object.keys(desktopUnsupported.listeners).length, 0);
   assert(desktopUnsupported.requests.includes('/exit'));

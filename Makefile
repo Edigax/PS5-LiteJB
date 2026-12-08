@@ -30,9 +30,9 @@ BUILD_TITLE := $(shell $(PYTHON) tools/gen_version.py --title)
 endif
 
 # Modular autoloader page carrying autoloader.js (selection orchestrator),
-# Wobkot Relapse, Poops, autoload.js, autoload.elf, and elfldr.elf.
+# Wobkot Relapse, autoload.js, autoload.elf, and elfldr.elf.
 # All assets are cached individually via AppCache or served via HTTP.
-ELFLDR_TAG ?= v0.27-b57d0e9
+ELFLDR_TAG ?= v0.28-8e1af35
 ELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf
 APP_PAGE := build/autoloader/index.html
 HOST_PAGE := build/host/index.html
@@ -82,8 +82,8 @@ $(INSTALLER_LOGO): assets/icon.svg
 payload-deps:
 	./tools/download_deps.sh
 
-# Modular autoloader page directory carrying autoloader.js first, the selected
-# Poops/Relapse exploit second, and autoload.js/target ELF last.
+# Modular autoloader page directory carrying autoloader.js first, the Wobkot
+# Relapse exploit second, and autoload.js/target ELF last.
 page: payload-deps
 	@mkdir -p build/autoloader
 	$(PYTHON) tools/build_modular_page.py \
@@ -100,7 +100,7 @@ registry: version page $(INSTALLER_LOGO)
 	rm -rf $(STAGE)
 	@mkdir -p $(STAGE)/app/$(BUILD_VERSION)
 	cp -R frontend/installer/. $(STAGE)/
-	cp frontend/pointer/index.html frontend/pointer/boot.js $(STAGE)/app/
+	cp frontend/pointer/index.html $(STAGE)/app/index.html
 	cp -R build/autoloader/. $(STAGE)/app/$(BUILD_VERSION)/
 	@echo "$(BUILD_VERSION)" > $(STAGE)/VERSION
 	$(PYTHON) tools/gen_file_registry.py $(STAGE) $(word 1,$(REGISTRY)) $(word 2,$(REGISTRY))

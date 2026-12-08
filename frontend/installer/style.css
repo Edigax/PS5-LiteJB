@@ -12,9 +12,8 @@ body {
 
 body {
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: #030816;
-  background: -webkit-radial-gradient(50% 0%, ellipse, #0b2256 0%, #050d22 52%, #02050d 100%);
-  background: radial-gradient(ellipse at 50% 0%, #0b2256 0%, #050d22 52%, #02050d 100%);
+  background: #060d1f;
+  background: -webkit-linear-gradient(180deg, #091533 0%, #050b1c 100%);
   color: #e2ecff;
   display: -webkit-box;
   display: -webkit-flex;
@@ -30,32 +29,24 @@ body {
 }
 
 main {
-  width: 92%;
-  max-width: 45rem;
-  padding: 2.2rem 2rem;
-  background: rgba(6, 15, 36, 0.88);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: 18px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 42px rgba(0, 112, 243, 0.18);
+  width: 100%;
+  max-width: 42rem;
+  padding: 2rem;
 }
 
 .logoWrap {
   display: inline-block;
-  padding: 10px;
-  border-radius: 50%;
-  background: rgba(0, 112, 243, 0.14);
-  box-shadow: 0 0 32px rgba(0, 144, 255, 0.35);
   margin-bottom: 1.25rem;
 }
 
 .logo {
   display: block;
-  width: 6.5rem;
-  height: 6.5rem;
+  width: 7rem;
+  height: 7rem;
 }
 
 h1 {
-  font-size: 2.2rem;
+  font-size: 2.25rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #f0f7ff;
@@ -71,7 +62,7 @@ h1 {
 }
 
 p {
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   line-height: 1.5;
   color: #93c5fd;
 }
@@ -92,12 +83,12 @@ p {
 #progress {
   position: relative;
   width: 100%;
-  max-width: 32rem;
-  height: 1.5rem;
+  max-width: 30rem;
+  height: 1.4rem;
   margin: 1.5rem auto 0;
-  background: #071226;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 10px;
+  background: #0b1733;
+  border: 1px solid #1e40af;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -107,9 +98,8 @@ p {
   left: 0;
   height: 100%;
   width: 100%;
-  background: #0070f3;
-  background: -webkit-linear-gradient(90deg, #1d4ed8 0%, #0070f3 50%, #38bdf8 100%);
-  background: linear-gradient(90deg, #1d4ed8 0%, #0070f3 50%, #38bdf8 100%);
+  background: #2563eb;
+  background: -webkit-linear-gradient(90deg, #1d4ed8 0%, #38bdf8 100%);
   -webkit-transform: scaleX(0);
   transform: scaleX(0);
   -webkit-transform-origin: left center;
@@ -134,9 +124,9 @@ p {
   -webkit-justify-content: center;
   justify-content: center;
   color: #fff;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 2px #000;
   z-index: 1;
   pointer-events: none;
 }
@@ -146,9 +136,9 @@ p {
   width: 100%;
   max-width: 38rem;
   height: 11rem;
-  background: #030712;
-  border: 1px solid rgba(37, 99, 235, 0.35);
-  border-radius: 10px;
+  background: #020611;
+  border: 1px solid #1e3a8a;
+  border-radius: 8px;
   overflow-y: auto;
   text-align: left;
   font-family: "SFMono-Regular", Menlo, Monaco, monospace;
@@ -162,7 +152,7 @@ p {
 
 #logContainer.error {
   color: #f87171;
-  border-color: rgba(248, 113, 113, 0.5);
+  border-color: #ef4444;
 }
 
 #status.success { color: #34d399; }
@@ -170,12 +160,10 @@ p {
 #progress.success #progressBar {
   background: #10b981;
   background: -webkit-linear-gradient(90deg, #059669 0%, #34d399 100%);
-  background: linear-gradient(90deg, #059669 0%, #34d399 100%);
 }
 #progress.error #progressBar {
   background: #ef4444;
   background: -webkit-linear-gradient(90deg, #b91c1c 0%, #ef4444 100%);
-  background: linear-gradient(90deg, #b91c1c 0%, #ef4444 100%);
 }
 #progress.indeterminate #progressBar {
   -webkit-animation: cachePulse 1.2s ease-in-out infinite alternate;
@@ -219,7 +207,7 @@ p {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(2, 6, 23, 0.88);
+  background: #020611;
   display: -webkit-box;
   display: -webkit-flex;
   display: flex;
@@ -233,13 +221,12 @@ p {
 }
 
 #cacheCorruptOverlay .card {
-  background: #08132d;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 14px;
+  background: #0b1733;
+  border: 1px solid #1e40af;
+  border-radius: 12px;
   max-width: 34rem;
   padding: 2rem;
   text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
 }
 
 #cacheCorruptOverlay h2 {
@@ -276,9 +263,7 @@ p {
 }
 
 #cacheCorruptOverlay .btn.primary {
-  background: #0070f3;
-  background: -webkit-linear-gradient(90deg, #1d4ed8 0%, #38bdf8 100%);
-  background: linear-gradient(90deg, #1d4ed8 0%, #38bdf8 100%);
+  background: #2563eb;
   color: #fff;
 }
 
@@ -294,7 +279,7 @@ p {
 
 @media (max-width: 560px) {
   body { height: auto; display: block; padding: 1.5rem 0; }
-  main { margin: 0 auto; padding: 1.5rem 1.1rem; }
+  main { margin: 0 auto; padding: 1.5rem 1rem; }
   h1 { font-size: 1.85rem; }
   #footer {
     position: static;

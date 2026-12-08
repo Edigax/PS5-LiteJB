@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the modular Wobkot build and its isolated Poops compatibility assets."""
+"""Verify the modular Wobkot build and its staged runtime assets."""
 
 import os
 import subprocess
@@ -21,6 +21,7 @@ with tempfile.TemporaryDirectory() as temporary:
     os.makedirs(os.path.join(output, "payloads", "lua"))
     open(os.path.join(output, "payloads", "poops.js"), "wb").close()
     open(os.path.join(output, "payloads", "lua", "relapse.lua"), "wb").close()
+    open(os.path.join(output, "payloads", "stale.js"), "wb").close()
     elfldr = os.path.join(temporary, "elfldr.elf")
     payload = os.path.join(temporary, "autoload.elf")
     for path in (elfldr, payload):
@@ -46,12 +47,13 @@ with tempfile.TemporaryDirectory() as temporary:
     require(not present("vendor/wobkot/src/ps4/impl.js"), "unused PS4 runtime was staged")
     require(present("payloads/autoloader.js"), "selection orchestrator was not staged")
     require(present("payloads/relapse.js"), "Wobkot Relapse wrapper was not staged")
-    require(present("payloads/poops.js"), "Poops payload was not staged")
+    require(not present("payloads/poops.js"), "dropped Poops payload was staged")
     require(present("payloads/autoload.js"), "final ELF handoff was not staged")
+    require(not present("payloads/stale.js"), "unreferenced payloads survived the clean build")
     require(not present("payloads/lua/relapse.lua"), "stale Lua Relapse survived the clean build")
-    require(present("offsets/7.61.js"), "Poops firmware offsets were not staged")
-    require(present("src/main.js"), "Poops worker runtime was not staged")
-    require(present("src/utils/rop_slave.js"), "Poops ROP worker was not staged")
+    require(present("offsets/7.61.js"), "firmware offsets were not staged")
+    require(present("src/main.js"), "loader runtime was not staged")
+    require(present("src/utils/rop_slave.js"), "ROP worker was not staged")
     for retired in ("firmware.js", "rop.js", "webkit.js"):
         require(not present("src/" + retired), "retired runtime file was staged: " + retired)
     elfloaders = [name for name in os.listdir(os.path.join(output, "shared"))
@@ -71,5 +73,25 @@ with tempfile.TemporaryDirectory() as temporary:
     require(all(position >= 0 for position in order), "modular index is missing Wobkot or orchestrator")
     require(order == sorted(order), "Wobkot scripts or first payload are out of order")
     require("by Edigax" in html, "launcher index is missing Edigax branding")
+    with open(os.path.join(output, "style.css"), encoding="utf-8") as stream:
+        launcher_css = stream.read()
+        require("box-shadow" not in launcher_css, "tile launcher UI must avoid blur box-shadows for WebKit headroom")
+        require("radial-gradient" not in launcher_css, "tile launcher UI must avoid radial-gradient layers for WebKit headroom")
 
-print("Modular Wobkot + Poops staging passed")
+    host_output = os.path.join(temporary, "host-page")
+    subprocess.run([
+        sys.executable, os.path.join(ROOT, "tools", "build_modular_page.py"),
+        "--output-dir", host_output,
+        "--loader-dir", LOADER,
+        "--version", "test",
+        "--build-time", "test",
+        "--elfldr-bin", elfldr,
+        "--payload-bin", payload,
+        "--ui-dir", os.path.join("frontend", "host"),
+    ], cwd=ROOT, check=True)
+    with open(os.path.join(host_output, "style.css"), encoding="utf-8") as stream:
+        host_css = stream.read()
+        require("box-shadow" not in host_css, "host UI must avoid blur box-shadows for User's Guide headroom")
+        require("radial-gradient" not in host_css, "host UI must avoid radial-gradient layers for User's Guide headroom")
+
+print("Modular Wobkot Relapse-only staging passed")

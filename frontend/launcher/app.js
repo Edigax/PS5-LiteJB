@@ -1,63 +1,29 @@
-// Presentation only: runs before site.js while keeping JS heap minimal for Wobkot.
-// Keeps #console, #hud, #hud-fw, and all native exploit APIs untouched.
+// Lightweight presentation for the offline tile app: keeps DOM, GPU layers,
+// and JS heap minimal so Wobkot has maximum WebKit memory headroom.
 (function () {
   'use strict';
   var output = document.getElementById('console');
   if (!output || document.getElementById('loader')) return;
 
-  function element(tag, id, parent, text, className) {
+  function element(tag, id, parent, text) {
     var node = document.createElement(tag);
-    if (id) node.id = id;
-    if (className) node.className = className;
+    node.id = id;
     if (text) node.textContent = text;
     parent.appendChild(node);
     return node;
   }
 
-  var config = window.WKAL_PAGE || {};
   var loader = element('main', 'loader', document.body);
-  var shell = element('section', 'shellCard', loader);
-
-  // Header strip: brand, version, detected firmware, and active engine pill
-  var header = element('header', 'topBar', shell);
-  var brandWrap = element('div', '', header, '', 'brandWrap');
-  var dot = element('span', 'brandPulse', brandWrap);
-  dot.setAttribute('aria-hidden', 'true');
-  var titleGroup = element('div', '', brandWrap, '', 'titleGroup');
-  element('h1', 'brandTitle', titleGroup, 'PS5 LiteJB');
-  element('div', 'brandSub', titleGroup, 'by Edigax • Minimal Offline Wobkot Boot');
-
-  var badges = element('div', '', header, '', 'badgeRow');
-  var verBadge = element('span', 'verBadge', badges,
-    config.version ? 'v' + config.version : 'v1.0', 'pill pill-ver');
-  verBadge.title = config.buildTime || '';
-
-  var uaMatch = typeof navigator !== 'undefined' && navigator.userAgent
-    ? /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent) : null;
-  var fwChip = element('span', 'fwBadge', badges,
-    uaMatch ? 'FW ' + uaMatch[1] : 'FW --', 'pill pill-fw');
-  var engineChip = element('span', 'engineBadge', badges, 'Engine: Auto', 'pill pill-engine');
-
-  // Visual 5-step pipeline tracker
-  var stepsRow = element('div', 'stepsRow', shell);
-  var stepNames = ['WebKit', 'Kernel R/W', 'Root', 'elfldr', 'Payloads'];
-  var stepEls = [];
-  for (var i = 0; i < stepNames.length; i++) {
-    stepEls.push(element('div', 'stepPill', stepsRow, stepNames[i]));
-  }
-
-  // Progress bar card
-  var progress = element('div', 'progressContainer', shell);
+  var wrapper = element('div', 'logWrapper', loader);
+  wrapper.appendChild(output);
+  var progress = element('div', 'progressContainer', loader);
   progress.setAttribute('role', 'progressbar');
   progress.setAttribute('aria-valuemin', '0');
   progress.setAttribute('aria-valuemax', '100');
   var bar = element('div', 'progressBar', progress);
   var label = element('div', 'progressLabel', progress);
 
-  // Compact log frame
-  var wrapper = element('div', 'logWrapper', shell);
-  wrapper.appendChild(output);
-
+  var config = window.WKAL_PAGE || {};
   if (config.version) {
     document.title = 'PS5 LiteJB v' + config.version + ' by Edigax' +
       (config.buildTime ? ' (built ' + config.buildTime + ')' : '');
@@ -69,48 +35,21 @@
     ' by Edigax' +
     (config.buildTime ? ' • Built ' + config.buildTime : ''));
   element('div', 'sourceInfo', footer,
-    'Credits: Edigax • ufm42 (Wobkot) • itsPLK (Autoloader / Payload Manager / elfldr) • john-tornblom (SDK) • jordyidk (Poops) • soniciso1 & ntfargo (Relapse)');
-
-  var hudFw = document.getElementById('hud-fw');
-  if (hudFw) {
-    var syncFw = function () {
-      var val = (hudFw.textContent || '').trim();
-      if (val && val !== 'FW --') fwChip.textContent = val;
-    };
-    var fwObs = new MutationObserver(syncFw);
-    fwObs.observe(hudFw, { childList: true, characterData: true, subtree: true });
-    syncFw();
-  }
+    'Credits: Edigax • ufm42 (Wobkot) • itsPLK (Autoloader / Payload Manager / elfldr) • john-tornblom (SDK)');
 
   var percent = 0;
-  var activeStep = 0;
   var finished = false;
   var sent = false;
 
-  function setStep(idx, state) {
-    if (idx > activeStep) activeStep = idx;
-    for (var s = 0; s < stepEls.length; s++) {
-      stepEls[s].className = 'stepPill';
-      if (state === 'error' && s === activeStep) {
-        stepEls[s].className += ' is-error';
-      } else if (state === 'done' || s < activeStep) {
-        stepEls[s].className += ' is-done';
-      } else if (s === activeStep) {
-        stepEls[s].className += ' is-active';
-      }
-    }
-  }
-
-  function update(next, message, state, stepIdx) {
+  function update(next, message, state) {
     percent = Math.max(percent, next);
     bar.style.width = percent + '%';
     label.textContent = message;
     progress.setAttribute('aria-valuenow', String(percent));
     progress.setAttribute('aria-valuetext', message);
     progress.setAttribute('data-state', state || 'running');
-    if (typeof stepIdx === 'number') setStep(stepIdx, state || 'running');
   }
-  update(4, 'Initializing PS5 LiteJB...', 'running', 0);
+  update(0, 'Starting WebKit exploit...');
 
   function readLine(line) {
     var text = line.textContent || '';
@@ -118,59 +57,47 @@
     var summary = /queue finished: \d+\/\d+ completed, (\d+) failed/.exec(text);
     if (summary) {
       finished = true;
-      if (Number(summary[1]) !== 0) {
-        update(percent, 'Execution failed. Check log below.', 'error', activeStep);
-      } else {
-        update(100, sent ? 'PS5 LiteJB Ready.' : 'Completed cleanly.', 'done', 4);
-      }
+      if (Number(summary[1]) !== 0) update(percent, 'Autoload failed. See the log above.', 'error');
+      else update(100, sent ? 'PS5 LiteJB Ready.' : 'Completed cleanly.', 'done');
       return;
     }
     if (/queue stopped:/.test(text)) {
       finished = true;
-      if (error) {
-        update(percent, 'Stopped with error. Check log below.', 'error', activeStep);
-      } else if (/ELF loader is already accepting connections|already active on 127\.0\.0\.1:9021/i.test(text)) {
-        engineChip.textContent = 'Engine: Active';
-        update(100, 'Environment already jailbroken (elfldr running).', 'done', 4);
+      if (error) update(percent, 'Stopped. See the log above.', 'error');
+      else if (/ELF loader is already accepting connections|already active on 127\.0\.0\.1:9021/i.test(text)) {
+        update(100, 'ELF loader already running. Nothing to do.', 'done');
       } else {
-        update(percent, 'Stopped. Check log below.', 'stopped', activeStep);
+        update(percent, 'Stopped. See the log above.', 'stopped');
       }
       return;
     }
     if (error) {
-      update(percent, 'An error occurred. See the log below.', 'error', activeStep);
+      update(percent, 'An error occurred. See the log above.', 'error');
       return;
     }
     if (finished) return;
-
-    if (/relapse\.js/i.test(text) || /Wobkot Relapse/i.test(text)) {
-      engineChip.textContent = 'Engine: Relapse';
-    } else if (/poops\.js|selected .*poops/i.test(text)) {
-      engineChip.textContent = 'Engine: Poops';
-    }
-
     if (/Autoload: sent \d+ bytes/.test(text)) {
       sent = true;
-      update(98, 'Finishing payload launch...', 'running', 4);
+      update(98, 'Finishing autoload...');
     } else if (/Staging and sending|Autoload: staging/i.test(text)) {
-      update(94, 'Streaming autoload payload...', 'running', 4);
+      update(95, 'Loading autoload payload...');
     } else if (/Wobkot Relapse completed|Created bin thread|kernel exploit complete, we are root/i.test(text)) {
-      update(88, 'elfldr ready on port 9021...', 'running', 3);
+      update(90, 'ELF loader ready...');
     } else if (/Achieved jailbreak|ps9_stage4.*PASS/i.test(text)) {
-      update(78, 'Root & sandbox escape ready...', 'running', 2);
+      update(80, 'Privileges ready...');
     } else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) {
-      update(62, 'Kernel R/W unlocked...', 'running', 1);
-    } else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting|selected .*poops/i.test(text)) {
-      update(40, 'Running kernel exploit...', 'running', 1);
+      update(65, 'Kernel read/write ready...');
+    } else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) {
+      update(40, 'Starting kernel exploit...');
     } else if (/Wobkot userland ready|Achieved ROP/i.test(text)) {
-      update(28, 'Userland ROP ready...', 'running', 0);
+      update(30, 'WebKit ready...');
     } else if (/Achieved ARW/i.test(text)) {
-      update(18, 'Preparing WebKit memory...', 'running', 0);
+      update(20, 'Preparing WebKit...');
     } else if (/Starting Wobkot userland/i.test(text)) {
-      update(10, 'Triggering WebKit exploit...', 'running', 0);
+      update(10, 'Starting WebKit exploit...');
     } else {
       var stage = /\bSTAGE\s*([0-5])\b/i.exec(text);
-      if (stage) update(40 + Number(stage[1]) * 9, 'Running kernel exploit (Stage ' + stage[1] + ')...', 'running', 1);
+      if (stage) update(40 + Number(stage[1]) * 10, 'Running kernel exploit...');
     }
   }
 
@@ -183,10 +110,8 @@
     }
     records.forEach(function (record) {
       if (record.target === output) {
-        for (var j = 0; j < record.addedNodes.length; j++) remember(record.addedNodes[j]);
-      } else {
-        remember(record.target);
-      }
+        for (var i = 0; i < record.addedNodes.length; i++) remember(record.addedNodes[i]);
+      } else remember(record.target);
     });
     changed.forEach(readLine);
     while (output.children.length > 80) output.removeChild(output.firstElementChild);

@@ -2,9 +2,8 @@
 // payloads/autoloader.js as a unified orchestrator. At runtime:
 //   1. It probes 127.0.0.1:9021 for an active ELF loader.
 //   2. It probes if the process is already jailbroken (uid 0).
-//   3. If exploitation is needed, it selects Wobkot Relapse or Poops from
-//      firmware and network status.
-//   4. It dynamically executes the selected exploit via api.executePayload().
+//   3. If exploitation is needed, it invokes Wobkot Relapse.
+//   4. It dynamically executes Wobkot Relapse via api.executePayload().
 //   5. It dynamically executes autoload.js to stream autoload.elf to elfldr.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,12 +13,30 @@ const FW = ['3.00', '3.10', '3.20', '4.00', '4.02', '4.03', '4.50', '4.51',
   '5.00', '5.02', '5.10', '5.50', '6.00', '6.72', '7.00', '7.61', '8.60', '9.00', '9.05', '9.60',
   '10.01', '11.00', '11.40', '12.00', '12.02', '12.70', '13.00', '13.60'];
 
-/* ---- installer page: frontend/installer-page/index.html ------------------- */
+function loadScriptFromHtml(html, externalPath) {
+  const inline = html.match(/<script>([\s\S]*?)<\/script>/);
+  const raw = inline ? inline[1] : fs.readFileSync(externalPath, 'utf8');
+  return raw
+    .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
+    .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+}
+
+function readDataAttrs(html) {
+  const attrs = {};
+  for (const m of html.matchAll(/data-([a-z-]+)="([^"]*)"/gi)) {
+    attrs['data-' + m[1].toLowerCase()] = m[2];
+  }
+  return attrs;
+}
+
+/* ---- installer page: frontend/installer/index.html ------------------------ */
 
 function loadPage(options) {
-  const html = fs.readFileSync('frontend/installer-page/index.html', 'utf8');
-  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version');
+  const html = fs.readFileSync('frontend/installer/index.html', 'utf8')
+    .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
+    .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+  const code = loadScriptFromHtml(html, 'frontend/installer/installer.js');
+  const attrs = readDataAttrs(html);
   const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'logContainer',
     'cacheCorruptOverlay', 'cancelRepair', 'repairMessage']
     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
@@ -43,7 +60,10 @@ function loadPage(options) {
       this.abort = () => { this.aborted = true; };
       this.getResponseHeader = () => '42';
     },
-    document: { getElementById: key => nodes[key] },
+    document: {
+      getElementById: key => nodes[key],
+      body: { getAttribute: key => (key in attrs ? attrs[key] : null) },
+    },
     navigator: {
       userAgent: options.fw ? 'PlayStation 5/' + options.fw : (options.ua !== undefined ? options.ua : 'Mozilla/5.0'),
       onLine: options.onLine !== undefined ? options.onLine : true,
@@ -75,19 +95,23 @@ function loadPage(options) {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-/* ---- pointer page: frontend/pointer/index.html ----------------------------- */
+/* ---- pointer page: frontend/pointer/index.html ---------------------------- */
 
 function loadPointer(options) {
-  const html = fs.readFileSync('frontend/pointer/index.html', 'utf8');
-  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+  const html = fs.readFileSync('frontend/pointer/index.html', 'utf8')
     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+  const code = loadScriptFromHtml(html, 'frontend/pointer/boot.js');
+  const attrs = readDataAttrs(html);
   const nodes = { status: { textContent: '' } };
   const saved = new Map(Object.entries(options.seed || {}));
   let target;
   const sandbox = {
     URLSearchParams,
-    document: { getElementById: key => nodes[key] },
+    document: {
+      getElementById: key => nodes[key],
+      body: { getAttribute: key => (key in attrs ? attrs[key] : null) },
+    },
     navigator: {
       userAgent: options.fw ? 'PlayStation 5/' + options.fw : (options.ua !== undefined ? options.ua : 'Mozilla/5.0'),
       onLine: options.onLine !== undefined ? options.onLine : true,
@@ -102,29 +126,21 @@ function loadPointer(options) {
   return { nodes, target: () => target };
 }
 
-/* ---- autoloader orchestrator: payloads/autoloader.js ----------------------- */
+/* ---- autoloader orchestrator: payloads/autoloader.js ---------------------- */
 
 const autoloaderSrc = fs.readFileSync('payloads/autoloader.js', 'utf8');
 
-function testSelectExploit(options) {
-  const sandbox = {
-    URLSearchParams,
-    location: { search: options.search || '' },
-    navigator: {
-      userAgent: options.fw ? 'PlayStation 5/' + options.fw : (options.ua !== undefined ? options.ua : 'Mozilla/5.0'),
-      onLine: options.onLine !== undefined ? options.onLine : true,
-    },
-  };
+function testSelectExploit() {
+  const sandbox = {};
   vm.createContext(sandbox);
   const code = `(function() {
     ${autoloaderSrc.replace('return async function', 'return selectExploit; return async function')}
-  })()(${JSON.stringify(options.api || {})})`;
-  return vm.runInContext(code, sandbox);
+  })()`;
+  return vm.runInContext(code, sandbox)();
 }
 
 (async () => {
-  // 1. All Wobkot-supported firmwares start caching immediately on bare load without
-  //    requiring user interaction or manual selection.
+  // 1. Supported firmware starts caching automatically without prompts or clicks.
   for (const fw of FW) {
     const page = loadPage({ fw });
     assert(Object.keys(page.listeners).length > 0,
@@ -152,13 +168,9 @@ function testSelectExploit(options) {
   }
 
   // 4. Pointer redirects directly to the single index.html on complete cache.
-  const pOnline = loadPointer({ fw: '11.00', onLine: true });
+  const pointer = loadPointer({ fw: '11.00' });
   await flush();
-  assert.equal(pOnline.target(), '/app/test-version/index.html');
-
-  const pOffline = loadPointer({ fw: '11.00', onLine: false });
-  await flush();
-  assert.equal(pOffline.target(), '/app/test-version/index.html');
+  assert.equal(pointer.target(), '/app/test-version/index.html');
 
   const pDeskFw = loadPointer({ ua: 'Mozilla/5.0', search: '?fw=9.05' });
   await flush();
@@ -176,43 +188,10 @@ function testSelectExploit(options) {
   assert.equal(incomplete.target(), undefined, 'Incomplete cache must not redirect');
   assert.match(incomplete.nodes.status.textContent, /incomplete/);
 
-  // 5. Automatic exploit dispatch mirrors the pre-Wobkot policy.
-  for (const fw of ['12.02', '12.70', '13.00', '13.60']) {
-    for (const onLine of [true, false]) {
-      const choice = testSelectExploit({ fw, onLine });
-      assert(choice.file.endsWith('relapse.js'), fw + ' must choose Wobkot Relapse');
-      assert.deepEqual([...choice.args], []);
-    }
-  }
-
-  for (const fw of ['3.00', '3.10', '3.20', '4.00', '4.02', '4.03', '4.50', '4.51',
-                    '5.00', '5.02', '5.10', '5.50', '6.00', '6.72']) {
-    for (const onLine of [true, false]) {
-      const choice = testSelectExploit({ fw, onLine });
-      assert(choice.file.endsWith('relapse.js'), fw + ' has no Poops profile');
-    }
-  }
-
-  for (const fw of ['7.00', '7.61', '8.60', '9.00', '9.05', '9.60', '10.01', '11.00',
-                    '11.40', '12.00']) {
-    const online = testSelectExploit({ fw, onLine: true });
-    assert(online.file.endsWith('relapse.js'), fw + ' online must choose Relapse');
-    const offline = testSelectExploit({ fw, onLine: false });
-    assert(offline.file.endsWith('poops.js'), fw + ' offline must choose Poops');
-  }
-
-  // Desktop query parameters follow the same firmware rules.
-  const desk905 = testSelectExploit({ ua: 'Mozilla/5.0', search: '?fw=9.05', onLine: true });
-  assert(desk905.file.endsWith('relapse.js'));
-  assert.deepEqual([...desk905.args], []);
-  const desk905Offline = testSelectExploit({
-    ua: 'Mozilla/5.0', search: '?fw=9.05', onLine: false,
-  });
-  assert(desk905Offline.file.endsWith('poops.js'));
-
-  const desk1300 = testSelectExploit({ ua: 'Mozilla/5.0', search: '?fw=13.00', onLine: false });
-  assert(desk1300.file.endsWith('relapse.js'));
-  assert.deepEqual([...desk1300.args], []);
+  // 5. Automatic exploit dispatch uses Wobkot Relapse exclusively.
+  const choice = testSelectExploit();
+  assert.equal(choice.file, 'payloads/relapse.js');
+  assert.deepEqual([...choice.args], []);
 
   // 6. Test the orchestrator execution flow in payloads/autoloader.js
   const AsyncFunction = (async function () {}).constructor;
@@ -269,43 +248,24 @@ function testSelectExploit(options) {
     assert(api.logs.some(l => l.msg.includes('Process is already jailbroken')));
   }
 
-  // Flow C: Neither -> executes the selected exploit, then autoload.js.
-  for (const selection of [
-    { fw: '11.00', onLine: true, exploit: /relapse\.js/ },
-    { fw: '11.00', onLine: false, exploit: /poops\.js/ },
-    { fw: '9.05', onLine: true, exploit: /relapse\.js/ },
-    { fw: '9.05', onLine: false, exploit: /poops\.js/ },
-  ]) {
+  // Flow C: Neither -> executes Relapse, then autoload.js.
+  {
     const api = makeMockApi({ elfldrRunning: false, jailbroken: false });
-    // Mock global fetch for embedded files
     const origFetch = globalThis.fetch;
     globalThis.fetch = async (url) => ({
       ok: true,
       text: async () => '// code for ' + url,
     });
-    const oldUA = globalThis.navigator;
-    const oldLocation = globalThis.location;
     try {
-      Object.defineProperty(globalThis, 'navigator', {
-        value: { userAgent: 'PlayStation 5/' + selection.fw, onLine: selection.onLine },
-        configurable: true,
-      });
-      globalThis.location = { search: '' };
       const run = await runner(api);
       if (typeof run === 'function') await run(api);
       assert.equal(api.executed.length, 2, 'Must execute exploit then autoload.js');
-      assert.match(api.executed[0].code, selection.exploit);
+      assert.match(api.executed[0].code, /relapse\.js/);
       assert.deepEqual(api.executed[0].payloadArgs, []);
       assert.match(api.executed[1].code, /code for .*?autoload\.js/);
       assert.equal(api.executed[1].payloadArgs[0], 'custom.elf');
     } finally {
       globalThis.fetch = origFetch;
-      if (oldUA === undefined) delete globalThis.navigator;
-      else Object.defineProperty(globalThis, 'navigator', {
-        value: oldUA, configurable: true,
-      });
-      if (oldLocation === undefined) delete globalThis.location;
-      else globalThis.location = oldLocation;
     }
   }
 
@@ -331,9 +291,6 @@ function testSelectExploit(options) {
   assert(!makefile.includes('build/autoloader/$$chain.html'),
     'Makefile should not build separate chain pages');
 
-  // Generated frontend/dist may belong to an older build. The modular staging
-  // test constructs a clean tree and verifies both active exploit assets.
-
   // 8. The server holds no selection state and gates manifest per request:
   const httpServer = fs.readFileSync('src/http_server.c', 'utf8');
   for (const gone of ['selected_exploit', 'active_exploit', '# selected exploit']) {
@@ -351,6 +308,6 @@ function testSelectExploit(options) {
       'src/http_server.c should still gate the manifest per request: ' + present);
   }
 
-  console.log('Selection flow passed: firmware/network auto-dispatch, ' +
+  console.log('Selection flow passed: Wobkot Relapse-only dispatch, ' +
     'orchestrator-first/autoload-last execution, and one modular index page.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

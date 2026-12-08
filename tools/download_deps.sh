@@ -122,9 +122,9 @@ PY
 
 if [ -z "${ELFLDR_TAG:-}" ]; then
     if [ -e "$ELFLDR_SUBMODULE/.git" ]; then
-        ELFLDR_TAG="$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)"
+        ELFLDR_TAG="$(git -C "$ELFLDR_SUBMODULE" describe --tags --always 2>/dev/null || echo v0.28-8e1af35)"
     else
-        ELFLDR_TAG="v0.27-b57d0e9"
+        ELFLDR_TAG="v0.28-8e1af35"
     fi
 fi
 download_release "$ELFLDR_REPO" "$ELFLDR_TAG" "$ELFLDR_DEST"

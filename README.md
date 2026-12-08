@@ -22,7 +22,7 @@ WebKit exploits are usually loaded by pointing your PS5's DNS at some server hos
 
 - **Fully offline, no third-party DNS.** After a quick one-time install, everything runs straight from your PS5's local cache with zero internet dependency.
 - **One-time setup, then a homescreen shortcut.** Once installed, just open **PS5 LiteJB** from your homescreen and you're done.
-- **Updated Wobkot engine.** Powered by the latest **Wobkot** (`Relapse` with the offline stability fix) and automatic `Poops` fallback on offline `7.00–12.00`.
+- **Updated Wobkot engine.** Powered by the latest **Wobkot** (`Relapse` with the full offline `3.00–13.60` fix — no legacy fallback bloat needed).
 - **Minimal & bloat-free.** Built as a clean baseline — launches your essential `autoload.txt` payloads (like `kstuff-ng` or `ShadowMount+`) or **Payload Manager v0.6.6** automatically.
 
 ---
@@ -33,14 +33,14 @@ There are two ways to set up PS5-LiteJB, depending on whether you're already jai
 
 ### Already jailbroken? Just load the installer ELF
 
-1. Download `PS5_LiteJB_v1.0.1.elf` from [Releases](https://github.com/Edigax/PS5-LiteJB/releases).
+1. Download `PS5_LiteJB_v1.0.2.elf` from [Releases](https://github.com/Edigax/PS5-LiteJB/releases).
 2. Send it to your PS5 with `elfldr`, or launch it from Payload Manager.
 3. The installer opens the browser to cache the offline page, creates the **PS5 LiteJB** app on the homescreen, and exits.
 4. **Reboot once**, then launch **PS5 LiteJB** from the homescreen.
 
 ### Not jailbroken yet?
 
-1. Download `ps5-litejb-host_v1.0.1.py` (or `.exe` on Windows) from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it on a PC/Mac on your network (`sudo` if ports `53`/`443` require privileges).
+1. Download `ps5-litejb-host_v1.0.2.py` (or `.exe` on Windows) from [Releases](https://github.com/Edigax/PS5-LiteJB/releases) and run it on a PC/Mac on your network (`sudo` if ports `53`/`443` require privileges).
 2. On your PS5, set your network's primary DNS server to your PC/Mac IP address.
 3. Open **Settings &rarr; User's Guide** to run the installer, which adds the **PS5 LiteJB** app to your homescreen.
    - **Note:** Depending on firmware timing, User's Guide may take a couple of tries — press **&triangle; Reload**, or **reboot the PS5 cleanly** and open User's Guide again if an attempt fails or stops. It only runs once per boot.
@@ -130,7 +130,6 @@ python3 tools/test_modular_build.py
 - **[ufm42](https://github.com/ufm42)** &mdash; [Wobkot](https://github.com/ufm42/wobkot) (userland, ROP &amp; Relapse)
 - **[itsPLK](https://github.com/itsPLK)** &mdash; [ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader), [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader), [ps5-unified-autoloader](https://github.com/itsPLK/ps5-unified-autoloader), [ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) &amp; [ps5-elfldr](https://github.com/itsPLK/ps5-elfldr)
 - **[john-tornblom](https://github.com/john-tornblom)** &mdash; [ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) &amp; [elfldr](https://github.com/ps5-payload-dev/elfldr)
-- **[jordyidk](https://github.com/jordyidk)** &amp; contributors &mdash; [slopkit (Poops)](https://github.com/jordyidk/slopkit)
 - **[soniciso1](https://github.com/soniciso1)** &amp; **[ntfargo](https://github.com/ntfargo)** &mdash; [Relapse](https://github.com/soniciso1/relapse) &amp; CSSFontFace research
 
 ---

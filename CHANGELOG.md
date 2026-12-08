@@ -2,6 +2,15 @@
 
 All notable releases of **PS5-LiteJB** by **Edigax**.
 
+## [v1.0.2] - 2026-12-08
+
+### Upstream Alignment & Cleanup (matching `ps5-webkit-autoloader` v0.9.0)
+- **Switched to Wobkot Relapse only:** Dropped legacy `poops.js` (`326 KB`) and Poops selection fallback across the orchestrator, installer UI, and modular build (Wobkot `728f988` already handles `3.00–13.60` fully offline).
+- **Upgraded `ps5-elfldr` to `v0.28-8e1af35`:** Brings `enable_debug_mode()` reliability improvements before `ptrace` syscalls.
+- **Synced core submodules:** Updated `ps5-unified-autoloader` (`0.1.8` + `Payload Manager v0.6.6`) and `ps5-webkit-remote-loader` (`0.3.2` metadata).
+- **Aligned Tile App, Installer, and PC Host with low-memory flat UIs:** Removed blurred `box-shadow` and `radial-gradient` layers across `frontend/launcher/`, `frontend/installer/`, and `frontend/host/`, and inlined the `/app/index.html` pointer redirect so both User's Guide and the offline homescreen tile keep maximum WebKit memory headroom.
+- **Fixed full test suite (`make test`):** Updated JS test harnesses for externalized `installer.js`, inline pointer redirect, and Relapse-only flow.
+
 ## [v1.0.1] - 2026-12-08
 
 ### Fixed
