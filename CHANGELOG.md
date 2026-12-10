@@ -2,6 +2,11 @@
 
 All notable releases of **PS5-LiteJB** by **Edigax**.
 
+## [v1.0.3] - 2026-12-10
+
+### Speed & Responsiveness
+- **Virtually instantaneous launch:** Eliminated the post-jailbreak pause when staging payloads, making the transition from exploit completion to your payload chain or **Payload Manager** feel near-instant.
+
 ## [v1.0.2] - 2026-12-08
 
 ### Stability, Size & Memory Optimization
