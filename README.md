@@ -127,6 +127,7 @@ python3 tools/test_modular_build.py
 
 ## Credits
 
+- **[rdmrocha](https://github.com/rdmrocha)** &mdash; The virtually instantaneous launch method used in PS5-LiteJB, from their [ps5-webkit-autoloader implementation](https://github.com/rdmrocha/ps5-webkit-autoloader/releases#release-v0.9.1-rdmrocha). Thank you for your work ❤️
 - **Edigax** &mdash; **PS5-LiteJB** creator (design, minimal curation &amp; release)
 - **[ufm42](https://github.com/ufm42)** &mdash; [Wobkot](https://github.com/ufm42/wobkot) (userland, ROP &amp; Relapse)
 - **[itsPLK](https://github.com/itsPLK)** &mdash; [ps5-webkit-autoloader](https://github.com/itsPLK/ps5-webkit-autoloader), [ps5-webkit-remote-loader](https://github.com/itsPLK/ps5-webkit-remote-loader), [ps5-unified-autoloader](https://github.com/itsPLK/ps5-unified-autoloader), [ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager) &amp; [ps5-elfldr](https://github.com/itsPLK/ps5-elfldr)
