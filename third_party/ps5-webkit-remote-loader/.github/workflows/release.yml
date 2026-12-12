@@ -14,13 +14,13 @@ jobs:
       full_version: ${{ steps.version.outputs.full_version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           submodules: recursive
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -61,7 +61,7 @@ jobs:
           ./build_release.sh
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: linux-build
           path: |
@@ -75,7 +75,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -83,7 +83,7 @@ jobs:
         run: pip install pyinstaller
 
       - name: Download Linux Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: linux-build
           path: .
@@ -92,7 +92,7 @@ jobs:
         run: pyinstaller --onefile --noconfirm --icon installer/assets/icon.ico --name webkit-remote-loader-host_v${{ needs.build-linux.outputs.full_version }} "webkit-remote-loader-host_v${{ needs.build-linux.outputs.full_version }}.py"
 
       - name: Upload Windows Executable Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-build
           path: dist/webkit-remote-loader-host_v*.exe
@@ -105,18 +105,18 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository (for git history)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Download Linux Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: linux-build
           path: .
 
       - name: Download Windows Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: windows-build
           path: .
